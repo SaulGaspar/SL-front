@@ -51,6 +51,9 @@ export default function ProductoDetalle() {
   const [toast,   setToast]   = useState(null);
   const [selectionError, setSelectionError] = useState("");
   const specifications = parseSpecifications(product?.especificaciones);
+  const variants = Array.isArray(product?.variantes) ? product.variantes : null;
+  const available = (nextSize, nextColor) => !variants || variants.some(v => Number(v.stock) > 0 && (!nextSize || v.talla === nextSize) && (!nextColor || v.color === nextColor));
+  const chooseSize = value => { setSize(value); if (!available(value, color)) setColor(""); setSelectionError(""); };
 
   useEffect(() => {
     (async () => {
@@ -104,6 +107,7 @@ export default function ProductoDetalle() {
   const handleAdd = () => {
     if (!product) return;
     if ((parseLista(product.talla).length && !size) || (parseLista(product.colores).length && !color)) {setSelectionError("Elige la talla y el color disponibles antes de agregar al carrito.");return;}
+    if (!available(size || "Único", color || "Único")) { setSelectionError("Esta combinación no está disponible. Elige otra talla o color."); return; }
     setSelectionError("");
     addToCart({ id:product.id, title:product.nombre, price:product.precio, img:images[0]||product.imagen, qty, size:size||"Único", color:color||"Único" });
     setAdded(true);
@@ -156,7 +160,7 @@ export default function ProductoDetalle() {
 
   const tallas  = parseLista(product.talla);
   const colores = parseLista(product.colores);
-  const sinStock = product.stock_total === 0;
+  const sinStock = variants ? !available("", "") : Number(product.stock_total) === 0;
 
   return (
     <div className="pd-root">
@@ -216,7 +220,7 @@ export default function ProductoDetalle() {
             <div className="pd-opt-section">
               <div className="pd-opt-label">Talla — <strong style={{color:"var(--text)"}}>{size}</strong></div>
               <div className="pd-sizes">
-                {tallas.map(t=><button key={t} aria-pressed={size===t} className={`pd-size-btn ${size===t?"active":""}`} onClick={()=>setSize(t)}>{t}</button>)}
+                {tallas.map(t=><button key={t} disabled={!available(t, "")} aria-pressed={size===t} className={`pd-size-btn ${size===t?"active":""}`} onClick={()=>chooseSize(t)}>{t}</button>)}
               </div>
             </div>
           )}
@@ -228,8 +232,8 @@ export default function ProductoDetalle() {
                 {colores.map(c=>{
                   const hex=COLOR_MAP[c.toLowerCase()];
                   return hex
-                    ?<button key={c} aria-label={`Color ${c}`} aria-pressed={color===c} className={`pd-color-btn ${color===c?"active":""}`} style={{background:hex}} title={c} onClick={()=>setColor(c)}/>
-                    :<button key={c} className={`pd-color-text-btn ${color===c?"active":""}`} onClick={()=>setColor(c)}>{c}</button>;
+                    ?<button key={c} disabled={!available(size,c)} aria-label={`Color ${c}`} aria-pressed={color===c} className={`pd-color-btn ${color===c?"active":""}`} style={{background:hex}} title={c} onClick={()=>setColor(c)}/>
+                    :<button key={c} disabled={!available(size,c)} className={`pd-color-text-btn ${color===c?"active":""}`} onClick={()=>setColor(c)}>{c}</button>;
                 })}
               </div>
             </div>

@@ -41,6 +41,8 @@ async function main(){
   await page.getByRole('button',{name:'Agregar al carrito',exact:true}).first().click();await page.getByRole('alert').filter({hasText:'Elige la talla'}).waitFor();assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('cart')||'[]').length),0);
   await page.getByRole('button',{name:'27',exact:true}).click();await page.getByRole('button',{name:'Color Negro',exact:true}).click();await page.getByRole('button',{name:'Agregar al carrito',exact:true}).first().click();
   await page.waitForFunction(()=>JSON.parse(localStorage.getItem('cart')||'[]').length===1);const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('cart')));assert.equal(saved[0].size,'27');assert.equal(saved[0].color,'Negro');
+  await page.getByRole('button',{name:'Cerrar carrito',exact:true}).click();await page.locator('.pd-btn-add').click();await page.waitForFunction(()=>JSON.parse(localStorage.getItem('cart'))[0].qty===2);assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('cart')).length),1);
+  await page.getByRole('button',{name:'Cerrar carrito',exact:true}).click();await page.getByRole('button',{name:'Color Blanco',exact:true}).click();await page.locator('.pd-btn-add').click();await page.waitForFunction(()=>JSON.parse(localStorage.getItem('cart')).length===2);
   console.log('CATÁLOGO OK: 4 columnas escritorio/2 móvil, 40/16 productos, filtros, paginación y selección explícita de talla/color. API ficticia.');
  }finally{await context?.close();await new Promise(resolve=>server.close(resolve));if(path.dirname(testProfile)===path.resolve(os.tmpdir())&&path.basename(testProfile).startsWith('sportlike-catalog-check-'))fs.rmSync(testProfile,{recursive:true,force:true});}
 }

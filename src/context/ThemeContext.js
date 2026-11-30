@@ -1,65 +1,32 @@
-import React, { createContext, useEffect, useMemo, useState } from "react";
+import React, { createContext, useEffect } from "react";
 
-export const ThemeContext = createContext();
-
-const THEME_KEY = "sportlike-theme-preference";
-const validPreferences = new Set(["system", "light", "dark"]);
-
-function readPreference() {
-  const saved = localStorage.getItem(THEME_KEY);
-  if (validPreferences.has(saved)) return saved;
-
-  const legacy = localStorage.getItem("dark-mode");
-  if (legacy !== null) return legacy === "true" ? "dark" : "light";
-  return "system";
-}
+// La apariencia es la misma en todas las pantallas y dispositivos.
+const LIGHT_THEME = Object.freeze({ darkMode: false });
+export const ThemeContext = createContext(LIGHT_THEME);
 
 export function ThemeProvider({ children }) {
 
-  const [themePreference, setThemePreference] = useState(readPreference);
-  const [systemDark, setSystemDark] = useState(() => window.matchMedia("(prefers-color-scheme: dark)").matches);
-  const darkMode = themePreference === "dark" || (themePreference === "system" && systemDark);
-
   useEffect(() => {
-    const media = window.matchMedia("(prefers-color-scheme: dark)");
-    const onChange = (event) => setSystemDark(event.matches);
-    media.addEventListener("change", onChange);
-    return () => media.removeEventListener("change", onChange);
-  }, []);
-
-  useEffect(() => {
+    document.documentElement.setAttribute("data-bs-theme", "light");
+    document.body.setAttribute("data-bs-theme", "light");
+    document.documentElement.style.colorScheme = "light";
+    document.body.classList.remove("dark-mode");
     try {
-      const preferences = JSON.parse(localStorage.getItem("config-app") || "{}");
+      localStorage.removeItem("sportlike-theme-preference");
+      localStorage.removeItem("dark-mode");
+      const preferences = JSON.parse(localStorage.getItem("config-app") || "{}") || {};
       document.body.dataset.reduceMotion = preferences.animaciones === false ? "true" : "false";
+      if (Object.hasOwn(preferences, "darkMode")) {
+        const { darkMode, ...remaining } = preferences;
+        localStorage.setItem("config-app", JSON.stringify(remaining));
+      }
     } catch {
       document.body.dataset.reduceMotion = "false";
     }
   }, []);
 
-  useEffect(() => {
-
-    const theme = darkMode ? "dark" : "light";
-
-    // Todas las pantallas consultan los mismos atributos: evita temas mezclados.
-    document.documentElement.setAttribute("data-bs-theme", theme);
-    document.body.setAttribute("data-bs-theme", theme);
-    document.documentElement.style.colorScheme = theme;
-    document.body.classList.toggle("dark-mode", darkMode);
-    localStorage.setItem(THEME_KEY, themePreference);
-    localStorage.setItem("dark-mode", JSON.stringify(darkMode));
-
-  }, [darkMode, themePreference]);
-
-  const value = useMemo(() => ({
-    darkMode,
-    themePreference,
-    setThemePreference,
-    // Compatibilidad con los interruptores existentes.
-    setDarkMode: (enabled) => setThemePreference(enabled ? "dark" : "light"),
-  }), [darkMode, themePreference]);
-
   return (
-    <ThemeContext.Provider value={value}>
+    <ThemeContext.Provider value={LIGHT_THEME}>
       {children}
     </ThemeContext.Provider>
   );

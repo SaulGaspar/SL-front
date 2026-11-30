@@ -12,8 +12,9 @@ const apiFetch = async (url, opts = {}) => {
     ...opts,
     headers: { Authorization: `Bearer ${token()}`, "Content-Type": "application/json", ...opts.headers },
   });
-  if (!res.ok) throw new Error(`Error ${res.status}`);
-  return res.json();
+  const data=await res.json().catch(()=>({}));
+  if (!res.ok) throw new Error(data.error || `Error ${res.status}`);
+  return data;
 };
 
 const fmt     = v => new Intl.NumberFormat("es-MX",{style:"currency",currency:"MXN"}).format(v||0);
@@ -27,6 +28,7 @@ const STATUS = {
   cancelado:  { color:"#b91c1c", bg:"#fee2e2", label:"Cancelado",  icon:<MdCancel/>        },
 };
 const STATUS_KEYS = Object.keys(STATUS);
+const NEXT_STATUS={pendiente:['preparando','cancelado'],preparando:['en_camino','cancelado'],en_camino:['entregado'],entregado:[],cancelado:[]};
 
 import CSS from "./Pedidos.styles";
 
@@ -84,19 +86,20 @@ export default function Pedidos() {
   };
 
   const updateStatus = async (id, newStatus) => {
+    if(newStatus==='cancelado'&&!window.confirm('¿Cancelar este pedido? Se devolverán sus unidades al inventario. Esto NO realiza un reembolso en Mercado Pago; debes revisarlo por separado.'))return;
     setSavingId(newStatus);
     try {
-      await apiFetch(`${API}/orders/${id}/status`, {
+      const result=await apiFetch(`${API}/orders/${id}/status`, {
         method: "PATCH",
-        body: JSON.stringify({ status: newStatus }),
+        body: JSON.stringify({ status: newStatus, confirm_cancellation:newStatus==='cancelado' }),
       });
       setOrders(prev => prev.map(o => o.id===id ? {...o, status:newStatus} : o));
       if (detail?.order?.id === id)
-        setDetail(d => ({...d, order:{...d.order, status:newStatus}}));
+        setDetail(d => ({...d,allowed_statuses:result.allowed_statuses, order:{...d.order, status:newStatus}}));
       fetchStats();
-      showToast(`Estado actualizado: ${STATUS[newStatus]?.label}`, "ok");
+      showToast(result.message || `Estado actualizado: ${STATUS[newStatus]?.label}`, "ok");
     } catch(e) {
-      showToast("No se pudo actualizar el estado", "err");
+      showToast(e.message || "No se pudo actualizar el estado", "err");
     } finally {
       setSavingId(null);
     }
@@ -254,7 +257,7 @@ export default function Pedidos() {
                   <div className="ped-status-edit">
                     <label><MdEdit style={{verticalAlign:"middle",marginRight:4}}/>Cambiar estado</label>
                     <div className="ped-status-row">
-                      {STATUS_KEYS.map(sk=>{
+                      {STATUS_KEYS.filter(sk=>sk===detail.order.status||(detail.allowed_statuses || NEXT_STATUS[detail.order.status] || []).includes(sk)).map(sk=>{
                         const cfg=STATUS[sk], isActive=detail.order.status===sk, isSaving=savingId===sk;
                         return (
                           <button key={sk} className="ped-status-opt" disabled={!!savingId}
@@ -266,6 +269,7 @@ export default function Pedidos() {
                         );
                       })}
                     </div>
+                    {detail.order.status==='cancelado' && <p>Cancelar el pedido no realiza un reembolso automático. Revisa el pago en Mercado Pago por separado.</p>}
                   </div>
                 </>
               )}

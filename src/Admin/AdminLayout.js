@@ -14,6 +14,7 @@ import Promociones from "./pages/Promociones/Promociones";
 import Devoluciones from "./pages/Devoluciones/Devoluciones";
 import Resenas from "./pages/Resenas/Resenas";
 import Mensajes from "./pages/Mensajes/Mensajes";
+import Historial from "./pages/Historial/Historial";
 import NotificacionesBell from "./Notificacionesbell";
 
 export default function AdminLayout({ user, onLogout }) {
@@ -51,7 +52,7 @@ export default function AdminLayout({ user, onLogout }) {
 
   const isActive = (path, exact) => exact ? location.pathname === path : location.pathname.startsWith(path);
   const currentTitle = menuItems.find(item => isActive(item.path, item.exact))?.label
-    || (location.pathname.startsWith("/admin/monitor") ? "Monitor BD" : "Resumen");
+    || (location.pathname.startsWith("/admin/historial") ? "Historial" : location.pathname.startsWith("/admin/monitor") ? "Monitor BD" : "Resumen");
 
   return (
     <div className="admin-layout">
@@ -91,6 +92,7 @@ export default function AdminLayout({ user, onLogout }) {
           </div>
           <div className="menu-section">
             <div className="menu-section-title">Sistema</div>
+            <Link to="/admin/historial" className={`menu-item ${isActive("/admin/historial") ? "active" : ""}`} onClick={() => window.innerWidth <= 768 && setSidebarOpen(false)}><MdAssessment /><span>Historial</span></Link>
             <Link to="/admin/monitor" className={`menu-item monitor-item ${isActive("/admin/monitor") ? "active" : ""}`} onClick={() => window.innerWidth <= 768 && setSidebarOpen(false)}>
               <MdMonitor /><span>Monitor BD</span>
             </Link>
@@ -165,6 +167,7 @@ export default function AdminLayout({ user, onLogout }) {
             <Route path="/reportes"   element={<Reportes />}   />
             <Route path="/agotamiento" element={<Reportes initialTab="inventario" />} />
             <Route path="/monitor"    element={<MonitorBD />}  />
+            <Route path="/historial" element={<Historial />} />
             <Route path="*" element={<Navigate to="/admin" replace />} />
           </Routes>
         </div>

@@ -23,6 +23,7 @@ async function main(){
   assert.equal(await slider.getByRole('button').count(),0);assert.ok(await slider.locator('.sl-home-slide-tagline').isVisible());
   await slider.hover();await slider.getByRole('link').focus();await page.waitForFunction(()=>document.querySelector('.sl-home-slide-art')?.getAttribute('href')==='/catalogo?categoria=Accesorios',{},{timeout:4500});
   await page.waitForFunction(()=>{const img=document.querySelector('.sl-home-slide img');return img?.complete&&img.naturalWidth>0;});assert.equal(await slider.getByRole('link').getAttribute('href'),'/catalogo?categoria=Accesorios');
+  await page.evaluate(()=>document.activeElement?.blur());
   await page.waitForFunction(()=>document.querySelector('.sl-home-slide-art')?.getAttribute('href')==='/catalogo',{},{timeout:4500});await page.waitForFunction(()=>{const img=document.querySelector('.sl-home-slide img');return img?.complete&&img.naturalWidth>0;});
   assert.ok((await slider.locator('img').getAttribute('src')).includes('sportlike-deportes'));assert.equal(await slider.locator('img[src*="running"]').count(),0);
   if(process.env.PWA_SCREENSHOT_DIR){fs.mkdirSync(process.env.PWA_SCREENSHOT_DIR,{recursive:true});await slider.screenshot({path:path.join(process.env.PWA_SCREENSHOT_DIR,'slider-deportes.png')});}
@@ -35,7 +36,7 @@ async function main(){
    assert.ok(await nav.getByRole('link',{name:'Inicio',exact:true}).isVisible());assert.ok(await nav.getByRole('link',{name:'Catálogo',exact:true}).isVisible());
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Sin desbordamiento a '+width);
   }
-  await page.setViewportSize({width:390,height:844});await page.locator('.nb-mobile-primary').getByRole('link',{name:'Catálogo',exact:true}).click();await page.waitForURL(origin+'/catalogo');assert.equal(await page.locator('.nb-mobile-primary a[aria-current=page]').innerText(),'Catálogo');
+  await page.setViewportSize({width:390,height:844});await page.locator('.nb-mobile-primary').getByRole('link',{name:'Catálogo',exact:true}).click();await page.waitForURL(origin+'/catalogo');await page.waitForFunction(()=>document.querySelector('.nb-mobile-primary a[aria-current=page]')?.textContent.trim()==='Catálogo');
   await page.locator('.nb-mobile-primary').getByRole('link',{name:'Inicio',exact:true}).click();await page.waitForURL(origin+'/');
   await page.locator('.sl-hero').waitFor();await page.waitForLoadState('networkidle');await page.getByRole('button',{name:'Menú',exact:true}).click();await page.locator('.nb-drawer a[href="/ayuda"]').waitFor();assert.equal(await page.locator('.nb-drawer').getByRole('link',{name:'Catálogo',exact:true}).count(),0);await page.locator('.nb-dclose').click();
   await slider.scrollIntoViewIfNeeded();

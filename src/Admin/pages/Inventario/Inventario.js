@@ -8,6 +8,7 @@ const CSV_HEADERS_IMPORT = ["product_id","branch_id","stock","min_stock"];
 const IMPORTANT_FIELDS   = { producto:"Producto", sucursal:"Sucursal", stock:"Stock", min_stock:"Stock Mínimo" };
 
 import S from "./Inventario.styles";
+import Variantes from "./Variantes";
 
 // ── CSV helpers ──────────────────────────────────────────────────────────────
 function toCSV(rows) {
@@ -83,6 +84,7 @@ export default function Inventario() {
   const [dateFrom,       setDateFrom]       = useState("");
   const [dateTo,         setDateTo]         = useState("");
   const [editing,        setEditing]        = useState(null);
+  const [variantEditing, setVariantEditing] = useState(null);
   const [editStock,      setEditStock]      = useState("");
   const [editMin,        setEditMin]        = useState("");
   const [toast,          setToast]          = useState(null);
@@ -142,7 +144,7 @@ export default function Inventario() {
 
   // ── EXPORT ──────────────────────────────────────────────────────────────────
   const handleExportPreview = () => {
-    const data = filtered.length && filtered.length < inventory.length ? filtered : inventory;
+    const data = filtered;
     setExportData(data);
     setEmptyFields(analyzeEmptyFields(data));
     setShowExport(true);
@@ -172,13 +174,13 @@ export default function Inventario() {
     const reader = new FileReader();
     reader.onload = (e) => {
       const rows = parseCSV(e.target.result);
-      const valid = rows.filter(r => r.producto && r.producto.trim() && r.branch_id && r.stock !== "");
+      const valid = rows.filter(r => (r.product_id || r.producto?.trim()) && r.branch_id && r.stock !== "");
       if (valid.length === 0) {
-        showToast("No se encontraron filas válidas. Columnas requeridas: producto, branch_id, stock, min_stock", "err");
+        showToast("No se encontraron filas válidas. Incluye product_id o producto, branch_id, stock y min_stock.", "err");
         return;
       }
       const existingKeys = new Set(inventory.map(i => `${(i.producto||"").toLowerCase().trim()}-${i.branch_id}`));
-      const dups = valid.filter(r => existingKeys.has(`${r.producto.toLowerCase().trim()}-${r.branch_id}`));
+      const dups = valid.filter(r => r.product_id ? inventory.some(i => Number(i.product_id) === Number(r.product_id) && Number(i.branch_id) === Number(r.branch_id)) : existingKeys.has(`${r.producto.toLowerCase().trim()}-${r.branch_id}`));
       setImportRows(valid);
       setImportDups(dups);
       setDupAction(dups.length > 0 ? null : "skip");
@@ -217,12 +219,13 @@ export default function Inventario() {
 
     for (const row of importRows) {
       const nombreNorm = norm(row.producto);
-      const key        = `${nombreNorm}-${row.branch_id}`;
-      const isDup      = existingMap.has(key);
+      const byId = row.product_id ? existingByIds.get(`${Number(row.product_id)}-${Number(row.branch_id)}`) : null;
+      const key = byId ? `${norm(byId.producto)}-${byId.branch_id}` : `${nombreNorm}-${row.branch_id}`;
+      const isDup = Boolean(byId) || existingMap.has(key);
 
       if (isDup && dupAction === "skip") { skipped++; continue; }
 
-      const product_id = productMap.get(nombreNorm) || productMapRaw.get((row.producto || "").toLowerCase().trim());
+      const product_id = row.product_id ? Number(row.product_id) : productMap.get(nombreNorm) || productMapRaw.get((row.producto || "").toLowerCase().trim());
       if (!product_id) { noMatchNames.add(row.producto); continue; }
 
       toProcess.push({ row, isDup, product_id, key });
@@ -232,17 +235,17 @@ export default function Inventario() {
 
     const toCreate = toProcess.filter(p => !p.isDup).map(({ row, product_id }) => ({
       product_id,
-      branch_id: parseInt(row.branch_id),
-      stock:     parseInt(row.stock),
-      min_stock: parseInt(row.min_stock) || 40,
+      branch_id: Number(row.branch_id),
+      stock:     Number(row.stock),
+      min_stock: row.min_stock === "" || row.min_stock == null ? 10 : Number(row.min_stock),
       producto:  row.producto,
     }));
 
     const toUpdate = dupAction === "update"
       ? toProcess.filter(p => p.isDup).map(({ row, key }) => ({
           id:        existingMap.get(key).id,
-          stock:     parseInt(row.stock),
-          min_stock: parseInt(row.min_stock) || 40,
+          stock:     Number(row.stock),
+          min_stock: row.min_stock === "" || row.min_stock == null ? 10 : Number(row.min_stock),
           producto:  row.producto,
           branch_id: row.branch_id,
         }))
@@ -261,6 +264,7 @@ export default function Inventario() {
           created += d.created || 0;
           updated += d.updated || 0;
           errors  += d.errors  || 0;
+          (d.details || []).forEach(detail => errorDetails.push(interpretError(detail.error, "create", toCreate.find(row => Number(row.product_id) === Number(detail.product_id)) || detail)));
         } else {
           for (let i = 0; i < toCreate.length; i++) {
             const item = toCreate[i];
@@ -304,6 +308,7 @@ export default function Inventario() {
           const d = await res.json();
           updated += d.updated || 0;
           errors  += d.errors  || 0;
+          (d.details || []).forEach(detail => errorDetails.push(interpretError(detail.error, "update", toUpdate.find(row => Number(row.id) === Number(detail.id)) || detail)));
         } else {
           for (let i = 0; i < toUpdate.length; i++) {
             const item = toUpdate[i];
@@ -351,7 +356,7 @@ export default function Inventario() {
         body: JSON.stringify({ stock: Number(editStock), min_stock: Number(editMin) }),
       });
       if (res.ok) { setEditing(null); fetchAll(); showToast("Inventario actualizado"); }
-      else showToast("Error al actualizar", "err");
+      else {const data=await res.json().catch(()=>({}));showToast(data.error || "Error al actualizar", "err");}
     } catch (err) { console.error(err); }
   };
 
@@ -495,6 +500,7 @@ export default function Inventario() {
                       <button className="inv-edit-btn" onClick={() => { setEditing(item); setEditStock(item.stock); setEditMin(item.min_stock); }}>
                         <MdEdit size={15} /> Editar
                       </button>
+                      <button className="inv-edit-btn" onClick={() => setVariantEditing(item)}>Talla y color</button>
                     </td>
                   </tr>
                 );
@@ -691,6 +697,7 @@ export default function Inventario() {
               {importResult.errors > 0 && (
                 <div className="inv-warn-box">
                   <strong>⚠ {importResult.errors} fila(s) no se pudieron importar.</strong>
+                  {importResult.errorDetails?.length > 0 && <ul style={{maxHeight:180,overflowY:"auto",marginTop:12}}>{importResult.errorDetails.slice(0,100).map((detail,index) => <li key={index}>{detail.producto}: {detail.msg}</li>)}</ul>}
                   {importResult.noMatchNames?.length > 0 && (
                     <div style={{ marginTop:10 }}>
                       <div style={{ fontWeight:700, marginBottom:4, fontSize:".82rem" }}>🔍 {importResult.noMatchNames.length} producto(s) no encontrados:</div>
@@ -709,6 +716,7 @@ export default function Inventario() {
         </div>
       )}
 
+      {variantEditing && <Variantes item={variantEditing} onClose={() => setVariantEditing(null)} onSaved={fetchAll} />}
       {toast && <div className={`inv-toast ${toast.type}`}>{toast.msg}</div>}
     </div>
   );

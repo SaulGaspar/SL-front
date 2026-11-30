@@ -1,17 +1,14 @@
-import React, { useEffect, useState, useContext } from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ThemeContext } from "../../context/ThemeContext";
 
 import CSS from "./Configuracion.styles";
 
 export default function Configuracion() {
-  const { themePreference, setThemePreference } = useContext(ThemeContext);
   const [notificaciones, setNotificaciones] = useState(true);
   const [sonidos, setSonidos] = useState(true);
   const [promos, setPromos] = useState(true);
   const [animaciones, setAnimaciones] = useState(true);
   const [idioma, setIdioma] = useState("es");
-  const [pendingTheme, setPendingTheme] = useState(themePreference);
   const [saved, setSaved] = useState(false);
   const [notificationPermission, setNotificationPermission] = useState(() => window.Notification?.permission || "unsupported");
 
@@ -26,8 +23,7 @@ export default function Configuracion() {
       setIdioma(savedConfig.idioma ?? "es");
     }
 
-    setPendingTheme(themePreference);
-  }, [themePreference]);
+  }, []);
 
   function guardarConfiguracion() {
     localStorage.setItem(
@@ -42,7 +38,6 @@ export default function Configuracion() {
     );
 
     document.body.dataset.reduceMotion = animaciones ? "false" : "true";
-    setThemePreference(pendingTheme);
     setSaved(true);
     setTimeout(() => setSaved(false), 2200);
   }
@@ -73,7 +68,6 @@ export default function Configuracion() {
 
   function restablecer() {
     setNotificaciones(false); setSonidos(true); setPromos(false); setAnimaciones(true); setIdioma("es");
-    setPendingTheme("system"); setThemePreference("system");
     localStorage.removeItem("config-app");
     document.body.dataset.reduceMotion = "false";
     setSaved(true); setTimeout(() => setSaved(false), 2200);
@@ -118,7 +112,7 @@ export default function Configuracion() {
           <span className="cfg-kicker">Preferencias SportLike</span>
           <h1 className="cfg-title">Ajusta tu experiencia.</h1>
           <p className="cfg-subtitle">
-            Personaliza el aspecto, la accesibilidad y las alertas de tu experiencia en SportLike.
+            Ajusta las animaciones y las alertas de tu experiencia en SportLike.
           </p>
         </section>
 
@@ -142,16 +136,6 @@ export default function Configuracion() {
             </div>
 
             <div className="cfg-list">
-              <div className="cfg-row">
-                <div className="cfg-row-icon">◐</div>
-                <div>
-                  <div className="cfg-row-title">Apariencia</div>
-                  <div className="cfg-row-desc">Elige un tema fijo o permite que SportLike siga la configuración de tu dispositivo.</div>
-                </div>
-                <div className="cfg-row-control cfg-theme-options">
-                  {[['system','Automático'],['light','Claro'],['dark','Oscuro']].map(([value,label])=><button type="button" key={value} className={`cfg-theme-option ${pendingTheme===value?"active":""}`} onClick={()=>setPendingTheme(value)}>{label}</button>)}
-                </div>
-              </div>
               {settings.map((item) => (
                 <SettingRow key={item.title} {...item} />
               ))}
@@ -172,7 +156,6 @@ export default function Configuracion() {
             </p>
 
             <div className="cfg-summary-list">
-              <div className="cfg-summary-item"><span>Tema</span><strong>{{system:"Automático",light:"Claro",dark:"Oscuro"}[pendingTheme]}</strong></div>
               <div className="cfg-summary-item"><span>Notificaciones</span><strong>{notificaciones ? "Activas" : "Pausadas"}</strong></div>
               <div className="cfg-summary-item"><span>Animaciones</span><strong>{animaciones ? "Activas" : "Reducidas"}</strong></div>
             </div>

@@ -1,6 +1,7 @@
 const getCSS = (dark) => `
 @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700&display=swap');
 
+.pd-root :is(.pd-size-btn,.pd-color-btn,.pd-color-text-btn):disabled{opacity:.35;cursor:not-allowed;filter:grayscale(1);}
 .pd-root {
   --navy:   #0a1a2f;
   --navy2:  #1e3a5f;
