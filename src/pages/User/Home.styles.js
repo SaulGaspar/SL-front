@@ -1,24 +1,24 @@
 const styles = `
   .sl-home {
-    --sl-ink: #0b1f33;
-    --sl-muted: #637083;
-    --sl-paper: #f5f7f2;
+    --sl-ink: #102a43;
+    --sl-muted: #5d6c7b;
+    --sl-paper: #f7f9fa;
     --sl-card: #ffffff;
     --sl-line: rgba(11, 31, 51, 0.12);
-    --sl-acid: #c7f22b;
-    --sl-blue: #3157f5;
-    --sl-orange: #ff6938;
+    --sl-acid: #ddf56a;
+    --sl-blue: #147d6f;
+    --sl-orange: #0c5f55;
     background: var(--sl-paper);
     color: var(--sl-ink);
     overflow: hidden;
   }
 
   body[data-bs-theme="dark"] .sl-home {
-    --sl-ink: #f4f7fb;
-    --sl-muted: #a8b2c1;
-    --sl-paper: #09131f;
-    --sl-card: #101d2b;
-    --sl-line: rgba(255, 255, 255, 0.12);
+    --sl-ink: #102a43;
+    --sl-muted: #5d6c7b;
+    --sl-paper: #f7f9fa;
+    --sl-card: #ffffff;
+    --sl-line: rgba(16, 42, 67, 0.12);
   }
 
   .sl-home *,
@@ -1183,7 +1183,7 @@ const styles = `
   body[data-bs-theme="dark"] .sl-home .sl-heading-note,
   body[data-bs-theme="dark"] .sl-home .sl-story-copy p,
   body[data-bs-theme="dark"] .sl-home .sl-principle p { color:var(--sl-ink) !important; }
-  body[data-bs-theme="dark"] .sl-home .sl-category-icon { background:#1e293b; }
+  body[data-bs-theme="dark"] .sl-home .sl-category-icon { background:#eef7f5; }
   body[data-bs-theme="dark"] .sl-home .sl-category { border-color:var(--sl-line); }
 `;
 export default styles;

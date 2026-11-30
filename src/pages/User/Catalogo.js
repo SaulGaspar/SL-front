@@ -2,10 +2,9 @@ import { API_BASE_URL } from "../../config/api";
 // ============================================================
 // Catalogo.js  —  con predicción de agotamiento de inventario
 // ============================================================
-import React, { useState, useEffect, useMemo, useContext, useRef } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useCart } from "../../context/CartContext";
-import { ThemeContext } from "../../context/ThemeContext";
 import defaultProductImage from "../../assets/PLAYERA.jpg";
 import { usePwa } from "../../context/PwaContext";
 import FavoriteButton from "../../components/FavoriteButton";
@@ -160,7 +159,6 @@ export default function Catalogo() {
   const navigate = useNavigate();
   const location = useLocation();
   const { addToCart, toggleMiniCart } = useCart();
-  const { darkMode } = useContext(ThemeContext);
   const { online } = usePwa();
 
   const [products,     setProducts]     = useState([]);
@@ -176,7 +174,7 @@ export default function Catalogo() {
   const order = params.get("orden") || "nombre";
   const pageParam = Number(params.get("pagina"));
   const requestedPage = Number.isSafeInteger(pageParam) && pageParam > 0 ? pageParam : 1;
-  const pageSize = mobile ? 16 : 40;
+  const pageSize = mobile ? 14 : 40;
 
   useEffect(() => {
     const media = window.matchMedia("(max-width:700px)");
@@ -256,7 +254,7 @@ export default function Catalogo() {
 
   return (
     <div className="sl-cat">
-      <style>{getCSS(darkMode)}</style>
+      <style>{getCSS()}</style>
       <div className="sl-catalog-layout">
       <button className="sl-mobile-filters" type="button" aria-expanded={filtersOpen} aria-controls="catalog-filters" onClick={()=>setFiltersOpen(open=>!open)}><i className="bi bi-sliders" aria-hidden="true"/> {filtersOpen ? "Cerrar filtros" : "Filtros"}</button>
       <aside id="catalog-filters" className={`sl-bar sl-sidebar ${filtersOpen ? "is-open" : ""}`} aria-label="Filtros del catálogo">

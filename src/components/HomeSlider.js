@@ -4,7 +4,7 @@ import "./HomeSlider.css";
 
 import ropaImage from "url:../assets/home/sportlike-ropa.png";
 import accesoriosImage from "url:../assets/home/sportlike-accesorios.png";
-import deportesImage from "url:../assets/home/sportlike-deportes.png";
+import deportesImage from "url:../assets/home/sportlike-deportes-blanco.png";
 
 const slides = [
   { image:ropaImage, alt:"SportLike con atleta sobre fondo negro y azul", category:"Ropa", text:"Viste tu próxima meta.", link:"/catalogo?categoria=Ropa" },

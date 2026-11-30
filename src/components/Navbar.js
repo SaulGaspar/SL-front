@@ -1,49 +1,21 @@
-import React, { useState, useEffect, useRef, useContext } from "react";
+import React, { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { ThemeContext } from "../context/ThemeContext";
 import NotificacionesCliente from "./NotificacionesCliente"; // ← NUEVO
 
 import CSS from "./Navbar.styles";
 import { PROMOTIONS_ENABLED } from "../config/features";
 
-const CFG_DEFAULTS = { notificaciones:true, darkMode:false, sonidos:true, promos:true, animaciones:true, idioma:"es" };
-
-const ICON_COLORS = {
-  notificaciones: { bg:"rgba(251,191,36,.15)", color:"#fbbf24" },
-  darkMode:       { bg:"rgba(139,92,246,.15)",  color:"#a78bfa" },
-  sonidos:        { bg:"rgba(59,130,246,.15)",   color:"#60a5fa" },
-  promos:         { bg:"rgba(16,185,129,.15)",   color:"#34d399" },
-  animaciones:    { bg:"rgba(236,72,153,.15)",   color:"#f472b6" },
-};
-
 export default function Navbar({ user, onLogout }) {
-  const { darkMode, setDarkMode } = useContext(ThemeContext);
   const navigate = useNavigate(); // ← para la campana
 
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [cfgOpen,    setCfgOpen]    = useState(false);
-  const [cfg,        setCfg]        = useState(CFG_DEFAULTS);
-  const [saved,      setSaved]      = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
 
-  const cfgRef   = useRef(null);
   const location = useLocation();
   const isAdmin  = user?.rol === "admin";
   const initial  = user?.nombre?.[0]?.toUpperCase() || "?";
 
-  useEffect(() => {
-    const s = JSON.parse(localStorage.getItem("config-app") || "null");
-    if (s) setCfg({ ...CFG_DEFAULTS, ...s, darkMode });
-    else   setCfg(c => ({ ...c, darkMode }));
-  }, [darkMode]);
-
-  useEffect(() => {
-    const h = e => { if (cfgRef.current && !cfgRef.current.contains(e.target)) setCfgOpen(false); };
-    document.addEventListener("mousedown", h);
-    return () => document.removeEventListener("mousedown", h);
-  }, []);
-
-  useEffect(() => { setDrawerOpen(false); setCfgOpen(false); }, [location.pathname]);
+  useEffect(() => { setDrawerOpen(false); }, [location.pathname]);
 
   useEffect(() => {
     if (location.pathname === "/catalogo") {
@@ -57,40 +29,12 @@ export default function Navbar({ user, onLogout }) {
   }, [drawerOpen]);
 
   const nav    = p => location.pathname === p ? "nb-link active" : "nb-link";
-  const toggle = k => setCfg(c => ({ ...c, [k]: !c[k] }));
 
   const buscar = event => {
     event.preventDefault();
     const q = searchTerm.trim();
     navigate(q ? `/catalogo?q=${encodeURIComponent(q)}` : "/catalogo");
   };
-
-  const guardar = () => {
-    const { darkMode: dm, ...rest } = cfg;
-    localStorage.setItem("config-app", JSON.stringify(rest));
-    document.body.dataset.reduceMotion = cfg.animaciones ? "false" : "true";
-    setDarkMode(dm);
-    setSaved(true);
-    setTimeout(() => { setSaved(false); setCfgOpen(false); }, 1200);
-  };
-
-  const CfgToggle = ({ id, icon, label, desc }) => (
-    <div className="nb-cfg-row">
-      <div className="nb-cfg-row-left">
-        <div className="nb-cfg-row-icon" style={ICON_COLORS[id]}>
-          <i className={`bi ${icon}`} />
-        </div>
-        <div>
-          <div className="nb-cfg-row-label">{label}</div>
-          <div className="nb-cfg-row-desc">{desc}</div>
-        </div>
-      </div>
-      <label className="nb-sw" onClick={e => e.stopPropagation()}>
-        <input type="checkbox" checked={cfg[id]} onChange={() => toggle(id)} />
-        <span className="nb-sw-track" />
-      </label>
-    </div>
-  );
 
   return (
     <>

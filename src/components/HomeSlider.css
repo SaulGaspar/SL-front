@@ -3,9 +3,9 @@
 .sl-home-slide-art{position:relative;display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);width:100%;background:#000;text-decoration:none;}
 .sl-home-slide-art img{display:block;width:100%;height:420px;object-fit:contain;}
 .sl-home-slide-visual{display:block;min-width:0;}
-.sl-home-slide--sports .sl-home-slide-art{background:radial-gradient(ellipse at 34% 50%,#101d51 0%,#040916 55%,#000 100%);}
-.sl-home-slide--sports .sl-home-slide-visual{background:radial-gradient(ellipse at center,#29204c65,transparent 75%);}
-.sl-home-slide--sports .sl-home-slide-visual img{mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);}
+.sl-home-slide--sports .sl-home-slide-art{background:radial-gradient(ellipse at 34% 50%,#071426 0%,#030711 55%,#000 100%);isolation:isolate;}
+.sl-home-slide--sports .sl-home-slide-visual{background:transparent;}
+.sl-home-slide--sports .sl-home-slide-visual img{mix-blend-mode:screen;}
 .sl-home-slide--sports .sl-home-slide-copy{background:transparent;}
 .sl-home-slide-copy{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:20px;padding:36px;background:radial-gradient(ellipse at top right,#223a7650,transparent 75%);}
 .sl-home-slide-category{color:#c8f03c;font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;}
@@ -19,5 +19,4 @@
  .sl-home-slide-art img{height:290px;}
  .sl-home-slide-copy{padding:24px;min-height:200px;gap:15px;}
  .sl-home-slide-tagline{font-size:1.8rem;}
- .sl-home-slide--sports .sl-home-slide-visual img{mask-image:linear-gradient(180deg,#000 90%,transparent);}
 }

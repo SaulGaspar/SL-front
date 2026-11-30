@@ -254,9 +254,6 @@ const CSS = `
     transform:translateX(28px);
   }
 
-  .cfg-theme-options { display:grid; grid-template-columns:repeat(3,1fr); gap:9px; width:min(100%,360px); }
-  .cfg-theme-option { border:1px solid var(--cfg-line); border-radius:13px; padding:10px 8px; background:var(--cfg-card); color:var(--cfg-muted); font:inherit; font-size:.76rem; font-weight:800; cursor:pointer; }
-  .cfg-theme-option.active { border-color:var(--cfg-blue); background:rgba(36,79,219,.09); color:var(--cfg-blue); box-shadow:0 0 0 2px rgba(36,79,219,.10); }
 
   .cfg-save {
     width:100%;
